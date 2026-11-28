@@ -85,8 +85,9 @@ window.ui = {
     if (isLoading) {
       containerEl.innerHTML = '<div class="loading">Memuat...</div>';
       containerEl.dataset.loading = "1";
-    } else if (containerEl.dataset.loading === "1") {
-      containerEl.innerHTML = "";
+    } else {
+      const loading = containerEl.querySelector(".loading");
+      if (loading) loading.remove();
       delete containerEl.dataset.loading;
     }
   },

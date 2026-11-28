@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"strings"
+	"time"
 
 	"gorm.io/gorm"
 
@@ -28,6 +29,12 @@ type LoginResult struct {
 	TokenType string             `json:"token_type"`
 	ExpiresIn int64              `json:"expires_in"`
 	User      model.UserResponse `json:"user"`
+}
+
+// ProfileResponse menambahkan tanggal bergabung khusus untuk endpoint profil.
+type ProfileResponse struct {
+	model.UserResponse
+	CreatedAt time.Time `json:"created_at"`
 }
 
 func (s *AuthService) Register(nama, email, password string) (*model.UserResponse, error) {
@@ -93,7 +100,7 @@ func (s *AuthService) Login(email, password string) (*LoginResult, error) {
 	}, nil
 }
 
-func (s *AuthService) Profile(userID uint) (*model.UserResponse, error) {
+func (s *AuthService) Profile(userID uint) (*ProfileResponse, error) {
 	user, err := s.repo.FindByID(userID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -102,6 +109,5 @@ func (s *AuthService) Profile(userID uint) (*model.UserResponse, error) {
 		return nil, apperror.Internal(err)
 	}
 
-	res := user.ToResponse()
-	return &res, nil
+	return &ProfileResponse{UserResponse: user.ToResponse(), CreatedAt: user.CreatedAt}, nil
 }
