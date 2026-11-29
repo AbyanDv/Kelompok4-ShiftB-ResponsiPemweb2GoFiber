@@ -37,23 +37,61 @@ window.ui = {
     const role = user ? user.role : "";
 
     const items = links
-      .map(
-        (link) =>
-          `<a href="${link.href}" class="${link.key === activeKey ? "active" : ""}">${link.label}</a>`
-      )
+      .map((link) => {
+        const active = link.key === activeKey;
+        return `<a href="${link.href}" class="${active ? "active" : ""}"${active ? ' aria-current="page"' : ""}>${link.label}</a>`;
+      })
       .join("");
 
     nav.className = "nav";
     nav.innerHTML = `
-      <div class="nav-inner container">
-        <a class="brand" href="index.html">SIMORG</a>
-        <div class="nav-links">${items}</div>
-        <div class="nav-user">
-          <span class="nav-name">${ui.escape(nama)} <span class="badge ${role === "admin" ? "badge-danger" : "badge-info"}">${ui.escape(role)}</span></span>
-          <button type="button" class="btn btn-sm" id="navLogout">Logout</button>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Buka navigasi" aria-controls="navDrawer" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <dialog class="nav-drawer" id="navDrawer" aria-label="Navigasi SIMORG">
+        <div class="nav-drawer-panel">
+          <div class="nav-heading">
+            <a class="brand" href="index.html">SIMORG</a>
+            <button type="button" class="nav-close" id="navClose" aria-label="Tutup navigasi">&times;</button>
+          </div>
+          <nav class="nav-links" aria-label="Navigasi utama">${items}</nav>
+          <div class="nav-user">
+            <span class="nav-name">${ui.escape(nama)} <span class="badge ${role === "admin" ? "badge-danger" : "badge-info"}">${ui.escape(role)}</span></span>
+            <button type="button" class="btn nav-logout" id="navLogout">Logout</button>
+          </div>
         </div>
-      </div>
+      </dialog>
     `;
+
+    const drawer = document.getElementById("navDrawer");
+    const toggle = document.getElementById("navToggle");
+    const close = document.getElementById("navClose");
+    const panel = drawer.querySelector(".nav-drawer-panel");
+
+    const closeDrawer = () => {
+      if (!drawer.open) return;
+      drawer.close();
+    };
+
+    toggle.addEventListener("click", () => {
+      drawer.showModal();
+      toggle.setAttribute("aria-expanded", "true");
+      close.focus();
+    });
+    close.addEventListener("click", closeDrawer);
+    drawer.addEventListener("click", (event) => {
+      if (!panel.contains(event.target)) closeDrawer();
+    });
+    drawer.addEventListener("cancel", () => {
+      toggle.setAttribute("aria-expanded", "false");
+    });
+    drawer.addEventListener("close", () => {
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
+    });
+    drawer.querySelectorAll(".nav-links a").forEach((link) => {
+      link.addEventListener("click", closeDrawer);
+    });
 
     const logout = document.getElementById("navLogout");
     if (logout) {
