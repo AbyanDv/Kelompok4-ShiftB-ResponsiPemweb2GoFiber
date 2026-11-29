@@ -33,7 +33,7 @@ Butuh: **Go 1.27.1**, MySQL/MariaDB, dan Python.
 1. Clone repo.
 
    ```bash
-   git clone https://github.com/AbyanDv/SIMORG.git
+   git clone https://github.com/AbyanDv/Kelompok4-ShiftB-ResponsiPemweb2GoFiber.git SIMORG
    cd SIMORG
    ```
 

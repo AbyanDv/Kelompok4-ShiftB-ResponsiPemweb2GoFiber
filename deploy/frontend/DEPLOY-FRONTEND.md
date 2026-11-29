@@ -52,7 +52,7 @@ Yang boleh tampil di web **hanya isi folder `frontend/`**. Folder `backend/`, `P
 ```bash
 # 👤 jalankan di VPS
 cd /www/wwwroot
-git clone https://github.com/AbyanDv/SIMORG.git simorg
+git clone https://github.com/AbyanDv/Kelompok4-ShiftB-ResponsiPemweb2GoFiber.git simorg
 ```
 
 Lalu di **Website → Settings → Site directory**:
