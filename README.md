@@ -4,8 +4,8 @@
 ---
 
 ## 📌 Informasi Kelompok
-- **Nomor Kelompok:** [Nomor Kelompok]
-- **Shift Praktikum:** [Shift Praktikum]
+- **Nomor Kelompok:** 4
+- **Shift Praktikum:** B
 
 ---
 
@@ -13,7 +13,7 @@
 
 | No | Nama Lengkap | NIM | Shift Awal | Shift Akhir | Jobdesk / Kontribusi | Link Video Penjelasan |
 |---|---|---|---|---|---|---|
-| 1 | Abyan Devadi | [NIM] | [Shift Awal] | [Shift Akhir] | Fondasi backend, autentikasi, CRUD Divisi, halaman login/register/dashboard/profil/divisi, CSS dan JS bersama | [YouTube](https://youtu.be/LSPzxcQHwcM) |
+| 1 | Abyan Devadi | H1H024049 | C | B | Fondasi backend, autentikasi, CRUD Divisi, halaman login/register/dashboard/profil/divisi, CSS dan JS bersama | [YouTube](https://youtu.be/LSPzxcQHwcM) |
 | 2 | Hafish Athallah | [NIM] | [Shift Awal] | [Shift Akhir] | CRUD Pengurus, halaman pengurus, dokumentasi API, deploy backend | [YouTube/Drive](https://...) |
 | 3 | Rasta Listiadi | [NIM] | [Shift Awal] | [Shift Akhir] | CRUD Kegiatan, halaman kegiatan, deploy frontend, README dan checklist integrasi | [YouTube/Drive](https://...) |
 
