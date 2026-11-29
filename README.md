@@ -1,95 +1,98 @@
 # SIMORG
-
-**Sistem Informasi Pencatatan Kegiatan Organisasi.**
-
-Aplikasi web untuk mencatat tiga hal: **divisi**, **pengurus**, dan **kegiatan**.
-Backend-nya Go + Fiber v3 + GORM + MySQL. Frontend-nya HTML, CSS, dan JavaScript biasa, tanpa build tool.
-
-Dengan SIMORG, organisasi bisa:
-
-- mendaftar dan login (admin atau user),
-- mengelola divisi, pengurus, dan kegiatan lewat browser,
-- mencari, memfilter, dan membuka halaman data,
-- melihat divisi yang menempel pada pengurus dan kegiatan.
+> Sistem Informasi Pencatatan Kegiatan Organisasi
 
 ---
 
-## Siapa mengerjakan apa
-
-| Anggota | Nama | Bagian yang dikerjakan |
-|---|---|---|
-| A1 | Abyan Devadi | Fondasi backend, autentikasi, CRUD Divisi, halaman login/register/dashboard/profil/divisi, CSS dan JS bersama |
-| A2 | Hafish Athallah | CRUD Pengurus, halaman pengurus, dokumentasi API, deploy backend |
-| A3 | Rasta Listiadi | CRUD Kegiatan, halaman kegiatan, deploy frontend, README dan checklist integrasi |
-
-Singkatnya: A1 membuat pondasi, A2 menambah Pengurus, A3 menambah Kegiatan. Ketiganya dipakai bersama di akhir.
+## 📌 Informasi Kelompok
+- **Nomor Kelompok:** [Nomor Kelompok]
+- **Shift Praktikum:** [Shift Praktikum]
 
 ---
 
-## Menjalankan di laptop
+## 👥 Anggota Kelompok
 
-Butuh: **Go 1.27.1**, MySQL/MariaDB, dan Python.
-
-1. Clone repo.
-
-   ```bash
-   git clone https://github.com/AbyanDv/SIMORG.git
-   cd SIMORG
-   ```
-
-2. Buat database `simorg`.
-
-   ```bash
-   mysql -u root -p -e "CREATE DATABASE simorg CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-   ```
-
-3. Siapkan environment backend.
-
-   ```bash
-   cd backend
-   cp .env.example .env
-   ```
-
-   Isi `DB_*` sesuai database lokal, dan `JWT_SECRET` minimal 32 karakter acak.
-   `.env` tidak boleh di-commit.
-
-4. Jalankan backend.
-
-   ```bash
-   go run ./cmd/api
-   ```
-
-   Cek di browser: `http://localhost:8080/api/status`.
-
-5. Jalankan frontend di terminal lain.
-
-   ```bash
-   cd frontend
-   python -m http.server 5500
-   ```
-
-   Buka `http://localhost:5500`.
-
-Saat backend pertama kali jalan, tabel dibuat otomatis dan data contoh diisi:
-2 user, 3 divisi, 3 pengurus, 3 kegiatan.
+| No | Nama Lengkap | NIM | Shift Awal | Shift Akhir | Jobdesk / Kontribusi | Link Video Penjelasan |
+|---|---|---|---|---|---|---|
+| 1 | Abyan Devadi | [NIM] | [Shift Awal] | [Shift Akhir] | Fondasi backend, autentikasi, CRUD Divisi, halaman login/register/dashboard/profil/divisi, CSS dan JS bersama | [YouTube](https://youtu.be/LSPzxcQHwcM) |
+| 2 | Hafish Athallah | [NIM] | [Shift Awal] | [Shift Akhir] | CRUD Pengurus, halaman pengurus, dokumentasi API, deploy backend | [YouTube/Drive](https://...) |
+| 3 | Rasta Listiadi | [NIM] | [Shift Awal] | [Shift Akhir] | CRUD Kegiatan, halaman kegiatan, deploy frontend, README dan checklist integrasi | [YouTube/Drive](https://...) |
 
 ---
 
-## Akun untuk mencoba
+## 📖 Deskripsi Aplikasi
+
+Organisasi kecil sering mencatat divisi, pengurus, dan kegiatan di tempat terpisah: grup chat, spreadsheet, atau buku catatan. Akibatnya data ganda, susah dicari, dan tidak ada satu sumber yang bisa dipercaya.
+
+SIMORG menyatukan ketiganya dalam satu aplikasi web. Pengurus organisasi bisa mendaftar akun, login, lalu mengelola data divisi, pengurus, dan kegiatan lewat browser. Setiap pengurus dan kegiatan terhubung ke satu divisi, jadi struktur organisasi terlihat utuh, bukan sekadar daftar nama.
+
+Target pengguna: pengurus organisasi atau panitia yang butuh administrasi sederhana tanpa harus memasang aplikasi tambahan. Cukup browser.
+
+---
+
+## ⚙️ Penjelasan Teknis
+
+### 1. Teknologi (Tech Stack)
+- **Backend:** Go 1.27.1 + Fiber v3 + GORM
+- **Frontend:** HTML + CSS + JavaScript biasa (tanpa build tool, multi-halaman)
+- **Database:** MySQL / MariaDB
+- **Library / Package:** `golang-jwt/jwt v5` (token), `bcrypt` (hash password), `go-playground/validator` (validasi), `godotenv` (baca `.env`)
+
+### 2. Fitur Utama & Modul
+- **Autentikasi & Otorisasi:** register, login, profil, logout. Password di-hash dengan bcrypt, sesi memakai JWT ber-expire. Dua role: `admin` dan `user`. Register publik selalu menjadi `user`, jadi tidak ada yang bisa mendaftar sebagai admin.
+- **Middleware:** penjaga token (401 kalau token tidak ada atau kedaluwarsa), penjaga role (403 kalau role tidak cukup), error handler global, logger, CORS, dan recover.
+- **Divisi:** CRUD lengkap, hanya admin yang boleh menambah, mengubah, dan menghapus.
+- **Pengurus:** CRUD lengkap dengan relasi ke divisi dan filter per divisi. NIM duplikat ditolak dengan status 409.
+- **Kegiatan:** CRUD dengan relasi ke divisi, filter per divisi dan per status (`rencana`, `berlangsung`, `selesai`).
+- **Pagination dan pencarian:** semua endpoint daftar menerima `page`, `limit`, dan `search`.
+- **Respons konsisten:** sukses memakai `success`, `message`, `data`, dan `meta`. Gagal memakai `success: false`, `message`, dan `errors` saat validasi gagal.
+
+### 3. Skema Data Singkat
+- `users` — akun pengguna, punya kolom `role` (`admin` / `user`).
+- `divisi` (1 : N) `pengurus` — satu divisi punya banyak pengurus.
+- `divisi` (1 : N) `kegiatan` — satu divisi punya banyak kegiatan.
+- `pengurus` — `nama`, `nim` (unik), `jabatan`, `no_hp`, `divisi_id`.
+- `kegiatan` — `judul`, `deskripsi`, `lokasi`, `tanggal`, `status`, `divisi_id`, `dibuat_oleh`.
+
+---
+
+## 🚀 Panduan Instalasi Lokal
+
+Butuh: **Go 1.27.1**, MySQL/MariaDB, dan Python (untuk server statis frontend).
+
+```bash
+# Clone repository
+git clone https://github.com/AbyanDv/SIMORG.git
+cd SIMORG
+
+# Buat database
+mysql -u root -p -e "CREATE DATABASE simorg CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+# Konfigurasi environment backend
+cd backend
+cp .env.example .env
+# Isi DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME sesuai database lokal.
+# Isi JWT_SECRET minimal 32 karakter acak. File .env tidak boleh di-commit.
+
+# Jalankan backend (tabel dibuat otomatis dan data contoh diisi saat pertama jalan)
+go run ./cmd/api
+
+# Jalankan frontend di terminal lain
+cd ../frontend
+python -m http.server 5500
+```
+
+Buka `http://localhost:5500`. Cek backend di `http://localhost:8080/api/status`.
+
+### Akun untuk mencoba
 
 | Role | Email | Password |
 |---|---|---|
 | admin | `admin@simorg.test` | `Admin12345!` |
 | user | `user@simorg.test` | `User12345!` |
 
-Register publik selalu membuat akun **user**, bukan admin.
+### Endpoint API
 
----
-
-## Endpoint API
-
-Semua diawali `/api`. Endpoint yang butuh login memakai header:
-`Authorization: Bearer <token>`.
+Semua diawali `/api`. Endpoint yang butuh login memakai header `Authorization: Bearer <token>`.
 
 | Method | Endpoint | Siapa boleh |
 |---|---|---|
@@ -104,14 +107,16 @@ Semua diawali `/api`. Endpoint yang butuh login memakai header:
 | POST/PUT | `/kegiatan` | admin, user |
 | DELETE | `/kegiatan/:id` | admin |
 
-Daftar endpoint menerima `page`, `limit`, `search`, plus `divisi_id` dan `status` untuk kegiatan.
+### Pengujian
 
-Respons sukses memakai `success`, `message`, `data`, dan `meta` untuk daftar.
-Respons gagal memakai `success: false`, `message`, dan `errors` bila validasi gagal.
+```bash
+cd backend
+go test ./... -count=1
+```
 
 ---
 
-## Deployment
+## 🌐 Deployment
 
 | Layanan | URL |
 |---|---|
@@ -121,25 +126,4 @@ Respons gagal memakai `success: false`, `message`, dan `errors` bila validasi ga
 Pada skema satu domain, path `/api` di-proxy ke backend di port 8080.
 Panduan ada di `deploy/backend/` dan `deploy/frontend/`.
 
----
-
-## Pengujian
-
-```bash
-cd backend
-go test ./... -count=1
-```
-
----
-
-## Video
-
-Tiap anggota menjelaskan kode sesuai job desknya:
-
-| Anggota | Tautan |
-|---|---|
-| A1 | `<isi tautan YouTube>` |
-| A2 | `<isi tautan YouTube>` |
-| A3 | `<isi tautan YouTube>` |
-
-Saat video dibuat, jangan tampilkan `.env`, token, atau password asli.
+Saat membuat video, jangan tampilkan `.env`, token, atau password asli.
