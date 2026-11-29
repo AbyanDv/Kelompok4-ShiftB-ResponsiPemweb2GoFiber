@@ -1,0 +1,1142 @@
+openapi: 3.0.3
+info:
+  title: SIMORG API
+  version: 1.0.0
+  license:
+    name: UNLICENSED
+  description: |
+    API SIMORG (Sistem Informasi Pencatatan Kegiatan Organisasi) berbasis Go Fiber v3.
+    Semua respons memakai envelope `{success, message, data, errors, meta}`.
+    Field `data` tidak dikirim bila nil, `errors` hanya ada pada validasi, dan `meta`
+    hanya ada pada endpoint daftar. Token JWT dikirim sebagai `Authorization: Bearer <token>`.
+servers:
+  - url: http://localhost:8080
+    description: Server lokal
+  - url: https://bb4.athafa.cloud
+    description: Server produksi
+tags:
+  - name: status
+    description: Pemeriksaan kesehatan API
+  - name: auth
+    description: Registrasi, login, profil, dan logout
+  - name: divisi
+    description: CRUD divisi
+  - name: pengurus
+    description: CRUD pengurus beserta relasi divisi
+  - name: kegiatan
+    description: CRUD kegiatan beserta relasi divisi
+paths:
+  /api/status:
+    get:
+      tags:
+        - status
+      summary: Cek status API
+      operationId: getStatus
+      security: []
+      responses:
+        '200':
+          description: API berjalan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessStatusResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+  /api/auth/register:
+    post:
+      tags:
+        - auth
+      summary: Daftar akun baru
+      description: Role selalu `user`. Field `role` yang dikirim klien diabaikan.
+      operationId: registerUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registrasi berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessUserResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auth/login:
+    post:
+      tags:
+        - auth
+      summary: Login dan mendapatkan token JWT
+      description: Email tidak ditemukan dan password salah keduanya menghasilkan 401.
+      operationId: loginUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessLoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auth/profile:
+    get:
+      tags:
+        - auth
+      summary: Ambil profil user yang sedang login
+      operationId: getProfile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessProfileResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/auth/logout:
+    post:
+      tags:
+        - auth
+      summary: Logout
+      description: Server tidak mencabut token; klien wajib menghapus token lokal.
+      operationId: logoutUser
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logout berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessNoDataResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/divisi:
+    get:
+      tags:
+        - divisi
+      summary: Daftar divisi
+      description: Pencarian case-insensitive pada field `nama`, diurutkan `id DESC`.
+      operationId: listDivisi
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/SearchParam'
+      responses:
+        '200':
+          description: Data divisi berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessDivisiListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - divisi
+      summary: Buat divisi
+      description: Membutuhkan role `admin`.
+      operationId: createDivisi
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DivisiRequest'
+      responses:
+        '201':
+          description: Divisi berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessDivisiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/divisi/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags:
+        - divisi
+      summary: Detail divisi
+      operationId: getDivisi
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detail divisi berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessDivisiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - divisi
+      summary: Perbarui divisi
+      description: Membutuhkan role `admin`. Seluruh field wajib dikirim ulang.
+      operationId: updateDivisi
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DivisiRequest'
+      responses:
+        '200':
+          description: Divisi berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessDivisiResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - divisi
+      summary: Hapus divisi
+      description: Membutuhkan role `admin`. Divisi yang masih dipakai pengurus/kegiatan tidak bisa dihapus.
+      operationId: deleteDivisi
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Divisi berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessNoDataResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/pengurus:
+    get:
+      tags:
+        - pengurus
+      summary: Daftar pengurus
+      description: Pencarian case-insensitive pada `nama` atau `nim`; relasi `divisi` di-preload.
+      operationId: listPengurus
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/DivisiIdFilterParam'
+      responses:
+        '200':
+          description: Data pengurus berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessPengurusListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - pengurus
+      summary: Buat pengurus
+      description: Membutuhkan role `admin`. `divisi_id` harus merujuk divisi yang ada.
+      operationId: createPengurus
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PengurusRequest'
+      responses:
+        '201':
+          description: Pengurus berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessPengurusResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/pengurus/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags:
+        - pengurus
+      summary: Detail pengurus
+      operationId: getPengurus
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detail pengurus berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessPengurusResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - pengurus
+      summary: Perbarui pengurus
+      description: Membutuhkan role `admin`. Seluruh field wajib dikirim ulang.
+      operationId: updatePengurus
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PengurusRequest'
+      responses:
+        '200':
+          description: Pengurus berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessPengurusResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - pengurus
+      summary: Hapus pengurus
+      description: Membutuhkan role `admin`.
+      operationId: deletePengurus
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Pengurus berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessNoDataResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/kegiatan:
+    get:
+      tags:
+        - kegiatan
+      summary: Daftar kegiatan
+      description: Pencarian case-insensitive pada `judul` atau `lokasi`; diurutkan `tanggal DESC, id DESC`.
+      operationId: listKegiatan
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/SearchParam'
+        - $ref: '#/components/parameters/DivisiIdFilterParam'
+        - $ref: '#/components/parameters/StatusFilterParam'
+      responses:
+        '200':
+          description: Data kegiatan berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessKegiatanListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - kegiatan
+      summary: Buat kegiatan
+      description: Boleh dilakukan role `admin` atau `user`. `dibuat_oleh` diambil dari token.
+      operationId: createKegiatan
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KegiatanRequest'
+      responses:
+        '201':
+          description: Kegiatan berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessKegiatanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/kegiatan/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags:
+        - kegiatan
+      summary: Detail kegiatan
+      operationId: getKegiatan
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detail kegiatan berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessKegiatanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags:
+        - kegiatan
+      summary: Perbarui kegiatan
+      description: Boleh dilakukan role `admin` atau `user`. `dibuat_oleh` tidak diubah.
+      operationId: updateKegiatan
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KegiatanRequest'
+      responses:
+        '200':
+          description: Kegiatan berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessKegiatanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - kegiatan
+      summary: Hapus kegiatan
+      description: Membutuhkan role `admin`.
+      operationId: deleteKegiatan
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Kegiatan berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessNoDataResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      description: ID numerik resource, harus lebih dari 0.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Nomor halaman; nilai kurang dari 1 atau bukan angka dianggap 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    LimitParam:
+      name: limit
+      in: query
+      required: false
+      description: Jumlah data per halaman; dibatasi maksimal 100.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+    SearchParam:
+      name: search
+      in: query
+      required: false
+      description: Pencarian case-insensitive. Kolom tergantung resource.
+      schema:
+        type: string
+    DivisiIdFilterParam:
+      name: divisi_id
+      in: query
+      required: false
+      description: Filter berdasarkan divisi. Nilai 0 berarti tanpa filter.
+      schema:
+        type: integer
+        format: int64
+        minimum: 0
+    StatusFilterParam:
+      name: status
+      in: query
+      required: false
+      description: Filter status kegiatan.
+      schema:
+        $ref: '#/components/schemas/KegiatanStatus'
+  schemas:
+    ApiSuccess:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        message:
+          type: string
+    ApiError:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+          enum:
+            - false
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+    ValidationError:
+      allOf:
+        - $ref: '#/components/schemas/ApiError'
+        - type: object
+          required:
+            - errors
+          properties:
+            errors:
+              type: object
+              additionalProperties:
+                type: string
+              example:
+                nama: wajib diisi
+    Meta:
+      type: object
+      required:
+        - page
+        - limit
+        - total
+        - total_pages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+        total_pages:
+          type: integer
+          minimum: 0
+    Role:
+      type: string
+      enum:
+        - admin
+        - user
+    KegiatanStatus:
+      type: string
+      enum:
+        - rencana
+        - berjalan
+        - selesai
+        - batal
+    StatusData:
+      type: object
+      required:
+        - status
+        - env
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+        env:
+          type: string
+          enum:
+            - development
+            - production
+    UserResponse:
+      type: object
+      required:
+        - id
+        - nama
+        - email
+        - role
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+        nama:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+    ProfileResponse:
+      allOf:
+        - $ref: '#/components/schemas/UserResponse'
+        - type: object
+          required:
+            - created_at
+          properties:
+            created_at:
+              type: string
+              format: date-time
+    LoginResult:
+      type: object
+      required:
+        - token
+        - token_type
+        - expires_in
+        - user
+      properties:
+        token:
+          type: string
+        token_type:
+          type: string
+          enum:
+            - Bearer
+        expires_in:
+          type: integer
+          format: int64
+          minimum: 1
+        user:
+          $ref: '#/components/schemas/UserResponse'
+    Divisi:
+      type: object
+      required:
+        - id
+        - nama
+        - deskripsi
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+        nama:
+          type: string
+        deskripsi:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Pengurus:
+      type: object
+      required:
+        - id
+        - nama
+        - nim
+        - jabatan
+        - no_hp
+        - divisi_id
+        - divisi
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+        nama:
+          type: string
+        nim:
+          type: string
+        jabatan:
+          type: string
+        no_hp:
+          type: string
+        divisi_id:
+          type: integer
+          format: int64
+          minimum: 1
+        divisi:
+          $ref: '#/components/schemas/Divisi'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Kegiatan:
+      type: object
+      required:
+        - id
+        - judul
+        - deskripsi
+        - lokasi
+        - tanggal
+        - status
+        - divisi_id
+        - divisi
+        - dibuat_oleh
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+        judul:
+          type: string
+        deskripsi:
+          type: string
+        lokasi:
+          type: string
+        tanggal:
+          type: string
+          format: date-time
+          description: Disimpan sebagai tanggal; dikirim dalam format RFC3339.
+        status:
+          $ref: '#/components/schemas/KegiatanStatus'
+        divisi_id:
+          type: integer
+          format: int64
+          minimum: 1
+        divisi:
+          $ref: '#/components/schemas/Divisi'
+        dibuat_oleh:
+          type: integer
+          format: int64
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    RegisterRequest:
+      type: object
+      required:
+        - nama
+        - email
+        - password
+      properties:
+        nama:
+          type: string
+          minLength: 3
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 100
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 1
+    DivisiRequest:
+      type: object
+      required:
+        - nama
+      properties:
+        nama:
+          type: string
+          minLength: 3
+          maxLength: 100
+        deskripsi:
+          type: string
+          maxLength: 500
+    PengurusRequest:
+      type: object
+      required:
+        - nama
+        - nim
+        - jabatan
+        - divisi_id
+      properties:
+        nama:
+          type: string
+          minLength: 3
+          maxLength: 100
+        nim:
+          type: string
+          minLength: 5
+          maxLength: 20
+        jabatan:
+          type: string
+          minLength: 1
+          maxLength: 50
+        no_hp:
+          description: Opsional; bila diisi harus angka dengan panjang 8-20 karakter.
+          oneOf:
+            - type: string
+              enum:
+                - ''
+            - type: string
+              pattern: '^[0-9]+$'
+              minLength: 8
+              maxLength: 20
+        divisi_id:
+          type: integer
+          format: int64
+          minimum: 1
+    KegiatanRequest:
+      type: object
+      required:
+        - judul
+        - lokasi
+        - tanggal
+        - status
+        - divisi_id
+      properties:
+        judul:
+          type: string
+          minLength: 3
+          maxLength: 150
+        deskripsi:
+          type: string
+          maxLength: 1000
+        lokasi:
+          type: string
+          minLength: 1
+          maxLength: 150
+        tanggal:
+          type: string
+          format: date
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        status:
+          $ref: '#/components/schemas/KegiatanStatus'
+        divisi_id:
+          type: integer
+          format: int64
+          minimum: 1
+    SuccessStatusResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/StatusData'
+    SuccessNoDataResponse:
+      $ref: '#/components/schemas/ApiSuccess'
+    SuccessUserResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/UserResponse'
+    SuccessLoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/LoginResult'
+    SuccessProfileResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/ProfileResponse'
+    SuccessDivisiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/Divisi'
+    SuccessDivisiListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+            - meta
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Divisi'
+            meta:
+              $ref: '#/components/schemas/Meta'
+    SuccessPengurusResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/Pengurus'
+    SuccessPengurusListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+            - meta
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Pengurus'
+            meta:
+              $ref: '#/components/schemas/Meta'
+    SuccessKegiatanResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/Kegiatan'
+    SuccessKegiatanListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiSuccess'
+        - type: object
+          required:
+            - data
+            - meta
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Kegiatan'
+            meta:
+              $ref: '#/components/schemas/Meta'
+  responses:
+    MethodNotAllowed:
+      description: Method tidak diizinkan untuk endpoint ini.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    BadRequest:
+      description: Permintaan tidak valid, misalnya body rusak, ID bukan angka, atau `divisi_id` tidak valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Token tidak ada, tidak valid, atau sudah kedaluwarsa.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: Role tidak memiliki izin untuk aksi ini.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Resource tidak ditemukan.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Data duplikat atau divisi masih digunakan.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    UnprocessableEntity:
+      description: Validasi gagal; detail per field ada pada `errors`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+    InternalError:
+      description: Kesalahan server generik; detail internal tidak dikirim ke klien.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
