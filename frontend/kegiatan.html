@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kegiatan — SIMORG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="nav"></div>
+
+  <main class="container" id="app">
+    <h1>Data Kegiatan</h1>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="search" id="search" class="form-control" placeholder="Cari judul atau lokasi...">
+        <select id="filterStatus" class="form-control">
+          <option value="">Semua status</option>
+          <option value="rencana">Rencana</option>
+          <option value="berjalan">Berjalan</option>
+          <option value="selesai">Selesai</option>
+          <option value="batal">Batal</option>
+        </select>
+        <select id="filterDivisi" class="form-control">
+          <option value="">Semua divisi</option>
+        </select>
+        <div class="toolbar-spacer"></div>
+        <button type="button" class="btn btn-primary" id="btnTambah">Tambah Kegiatan</button>
+      </div>
+
+      <div id="tableContainer"></div>
+      <div id="pagination"></div>
+    </div>
+  </main>
+
+  <dialog id="formDialog" class="modal">
+    <form id="kegiatanForm" novalidate>
+      <h2 id="dialogTitle">Tambah Kegiatan</h2>
+      <div class="form-group">
+        <label for="kegiatanJudul">Judul</label>
+        <input class="form-control" type="text" id="kegiatanJudul" name="judul" maxlength="150" required>
+      </div>
+      <div class="form-group">
+        <label for="kegiatanDeskripsi">Deskripsi</label>
+        <textarea class="form-control" id="kegiatanDeskripsi" name="deskripsi" maxlength="1000" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="kegiatanLokasi">Lokasi</label>
+        <input class="form-control" type="text" id="kegiatanLokasi" name="lokasi" maxlength="150" required>
+      </div>
+      <div class="form-group">
+        <label for="kegiatanTanggal">Tanggal</label>
+        <input class="form-control" type="date" id="kegiatanTanggal" name="tanggal" required>
+      </div>
+      <div class="form-group">
+        <label for="kegiatanStatus">Status</label>
+        <select class="form-control" id="kegiatanStatus" name="status" required>
+          <option value="rencana">Rencana</option>
+          <option value="berjalan">Berjalan</option>
+          <option value="selesai">Selesai</option>
+          <option value="batal">Batal</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="kegiatanDivisi">Divisi</label>
+        <select class="form-control" id="kegiatanDivisi" name="divisi_id" required>
+          <option value="">Pilih divisi</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" id="btnBatal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSimpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/kegiatan.js"></script>
+</body>
+</html>
