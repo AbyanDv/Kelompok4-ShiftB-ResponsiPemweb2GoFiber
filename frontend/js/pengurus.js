@@ -80,10 +80,10 @@ function renderTable(items, meta) {
           <tr>
             <td>${offset + index + 1}</td>
             <td>${ui.escape(item.nama)}</td>
-            <td>${ui.escape(item.nim)}</td>
+            <td class="cell-nowrap">${ui.escape(item.nim)}</td>
             <td>${ui.escape(item.jabatan)}</td>
             <td>${item.divisi ? ui.escape(item.divisi.nama) : "-"}</td>
-            <td>${ui.escape(item.no_hp) || "-"}</td>
+            <td class="cell-nowrap">${ui.escape(item.no_hp) || "-"}</td>
             <td>${aksi(item)}</td>
           </tr>`
           )

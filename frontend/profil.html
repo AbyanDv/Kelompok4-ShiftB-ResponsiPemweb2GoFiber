@@ -2,19 +2,25 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fffdf9">
   <title>Profil — SIMORG</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#app">Lewati ke konten utama</a>
   <div id="nav"></div>
 
-  <main class="container" id="app">
-    <h1>Profil Saya</h1>
+  <main class="container" id="app" tabindex="-1">
+    <header class="page-header">
+      <h1>Profil Saya</h1>
+      <p class="page-lede">Informasi akun yang sedang masuk.</p>
+    </header>
 
     <div class="card" id="profileCard">
-      <div class="loading">Memuat...</div>
+      <div class="loading" role="status">Memuat...</div>
     </div>
   </main>
 

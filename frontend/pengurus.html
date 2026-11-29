@@ -2,28 +2,35 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fffdf9">
   <title>Pengurus — SIMORG</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#app">Lewati ke konten utama</a>
   <div id="nav"></div>
 
-  <main class="container" id="app">
-    <h1>Data Pengurus</h1>
+  <main class="container" id="app" tabindex="-1">
+    <header class="page-header">
+      <h1>Data Pengurus</h1>
+      <p class="page-lede">Data pengurus, jabatan, dan divisinya.</p>
+    </header>
 
     <div class="card">
       <div class="toolbar">
-        <input type="search" id="search" class="form-control" placeholder="Cari nama atau NIM...">
-        <select id="filterDivisi" class="form-control">
+        <input type="search" id="search" class="form-control" placeholder="Cari nama atau NIM..." aria-label="Cari pengurus">
+        <select id="filterDivisi" class="form-control" aria-label="Filter divisi">
           <option value="">Semua divisi</option>
         </select>
         <div class="toolbar-spacer"></div>
         <button type="button" class="btn btn-primary" id="btnTambah" hidden>Tambah Pengurus</button>
       </div>
 
-      <div id="tableContainer"></div>
+      <p class="table-hint">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+      <div id="tableContainer" role="region" aria-label="Tabel data pengurus" tabindex="0"></div>
       <div id="pagination"></div>
     </div>
   </main>
@@ -33,11 +40,11 @@
       <h2 id="dialogTitle">Tambah Pengurus</h2>
       <div class="form-group">
         <label for="pengurusNama">Nama</label>
-        <input class="form-control" type="text" id="pengurusNama" name="nama" maxlength="100" required>
+        <input class="form-control" type="text" id="pengurusNama" name="nama" maxlength="100" autocomplete="name" required>
       </div>
       <div class="form-group">
         <label for="pengurusNIM">NIM</label>
-        <input class="form-control" type="text" id="pengurusNIM" name="nim" maxlength="20" required>
+        <input class="form-control" type="text" id="pengurusNIM" name="nim" maxlength="20" inputmode="numeric" autocapitalize="none" spellcheck="false" required>
       </div>
       <div class="form-group">
         <label for="pengurusJabatan">Jabatan</label>
@@ -45,7 +52,7 @@
       </div>
       <div class="form-group">
         <label for="pengurusNoHP">No HP</label>
-        <input class="form-control" type="text" id="pengurusNoHP" name="no_hp" maxlength="20" inputmode="numeric">
+        <input class="form-control" type="text" id="pengurusNoHP" name="no_hp" maxlength="20" inputmode="numeric" autocomplete="tel">
       </div>
       <div class="form-group">
         <label for="pengurusDivisi">Divisi</label>

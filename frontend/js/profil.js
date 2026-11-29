@@ -8,14 +8,26 @@ async function muatProfil() {
   try {
     const res = await api.get("/auth/profile");
     const user = res.data;
+    const inisial = String(user.nama || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((bagian) => bagian[0])
+      .join("")
+      .toUpperCase();
 
     profileCard.innerHTML = `
-      <table class="table">
+      <div class="profile-head">
+        <span class="profile-avatar" aria-hidden="true">${ui.escape(inisial)}</span>
+        <div class="profile-ident">
+          <strong>${ui.escape(user.nama)}</strong>
+          <span>${ui.escape(user.email).replace("@", "<wbr>@")}</span>
+        </div>
+      </div>
+      <table class="table table-profile">
         <tbody>
-          <tr><th>Nama</th><td>${ui.escape(user.nama)}</td></tr>
-          <tr><th>Email</th><td>${ui.escape(user.email)}</td></tr>
-          <tr><th>Role</th><td><span class="badge ${user.role === "admin" ? "badge-danger" : "badge-info"}">${ui.escape(user.role)}</span></td></tr>
-          <tr><th>Tanggal Bergabung</th><td>${ui.escape(ui.formatDate(user.created_at))}</td></tr>
+          <tr><th scope="row">Role</th><td><span class="badge ${user.role === "admin" ? "badge-danger" : "badge-info"}">${ui.escape(user.role)}</span></td></tr>
+          <tr><th scope="row">Tanggal Bergabung</th><td class="cell-nowrap">${ui.escape(ui.formatDate(user.created_at))}</td></tr>
         </tbody>
       </table>
       <div class="form-actions">

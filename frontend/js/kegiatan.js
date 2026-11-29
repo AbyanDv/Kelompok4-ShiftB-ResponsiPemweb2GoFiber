@@ -93,7 +93,7 @@ function renderTable(items, meta) {
           <tr>
             <td>${offset + index + 1}</td>
             <td>${ui.escape(item.judul)}</td>
-            <td>${ui.formatDate(item.tanggal)}</td>
+            <td class="cell-nowrap">${ui.formatDate(item.tanggal)}</td>
             <td>${ui.escape(item.lokasi)}</td>
             <td>${item.divisi ? ui.escape(item.divisi.nama) : "-"}</td>
             <td>${badgeStatus(item.status)}</td>

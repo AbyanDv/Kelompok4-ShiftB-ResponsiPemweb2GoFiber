@@ -3,7 +3,7 @@ ui.renderNav("dashboard");
 
 const user = auth.getUser();
 if (user) {
-  document.getElementById("greeting").textContent = `Halo, ${user.nama} (${user.role})`;
+  document.getElementById("greeting").textContent = `Halo, ${user.nama}`;
 }
 
 const sumber = [

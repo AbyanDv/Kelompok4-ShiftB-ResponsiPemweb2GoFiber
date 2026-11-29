@@ -51,11 +51,20 @@ assert.match(nav.innerHTML, /<dialog[^>]*id="navDrawer"/);
 assert.match(nav.innerHTML, /aria-expanded="false"/);
 assert.match(nav.innerHTML, /aria-current="page"/);
 assert.match(nav.innerHTML, /navLogout/);
+assert.match(nav.innerHTML, /class="nav-toggle"[^>]*>[\s\S]*?Menu/);
+assert.ok(
+  nav.innerHTML.indexOf('class="nav-bar"') < nav.innerHTML.indexOf('id="navDrawer"'),
+  "brand and menu button stay outside the drawer"
+);
+assert.match(nav.innerHTML, /class="nav-heading-title">Menu</);
 
 listeners["navToggle:click"]();
 assert.equal(elements.get("navDrawer").open, true);
 assert.equal(elements.get("navToggle").attributes["aria-expanded"], "true");
 assert.equal(elements.get("navClose").focused, true);
+
+listeners["navToggle:click"]();
+assert.equal(elements.get("navDrawer").open, true, "second toggle click is ignored while open");
 
 listeners["navClose:click"]();
 assert.equal(elements.get("navDrawer").open, false);

@@ -2,35 +2,42 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fffdf9">
   <title>Kegiatan — SIMORG</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#app">Lewati ke konten utama</a>
   <div id="nav"></div>
 
-  <main class="container" id="app">
-    <h1>Data Kegiatan</h1>
+  <main class="container" id="app" tabindex="-1">
+    <header class="page-header">
+      <h1>Data Kegiatan</h1>
+      <p class="page-lede">Agenda kegiatan organisasi beserta statusnya.</p>
+    </header>
 
     <div class="card">
       <div class="toolbar">
-        <input type="search" id="search" class="form-control" placeholder="Cari judul atau lokasi...">
-        <select id="filterStatus" class="form-control">
+        <input type="search" id="search" class="form-control" placeholder="Cari judul atau lokasi..." aria-label="Cari kegiatan">
+        <select id="filterStatus" class="form-control" aria-label="Filter status">
           <option value="">Semua status</option>
           <option value="rencana">Rencana</option>
           <option value="berjalan">Berjalan</option>
           <option value="selesai">Selesai</option>
           <option value="batal">Batal</option>
         </select>
-        <select id="filterDivisi" class="form-control">
+        <select id="filterDivisi" class="form-control" aria-label="Filter divisi">
           <option value="">Semua divisi</option>
         </select>
         <div class="toolbar-spacer"></div>
         <button type="button" class="btn btn-primary" id="btnTambah">Tambah Kegiatan</button>
       </div>
 
-      <div id="tableContainer"></div>
+      <p class="table-hint">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+      <div id="tableContainer" role="region" aria-label="Tabel data kegiatan" tabindex="0"></div>
       <div id="pagination"></div>
     </div>
   </main>
