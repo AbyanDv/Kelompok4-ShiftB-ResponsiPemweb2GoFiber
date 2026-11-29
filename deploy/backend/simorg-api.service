@@ -1,0 +1,16 @@
+[Unit]
+Description=SIMORG API (Go/Fiber)
+After=network.target
+
+[Service]
+Type=simple
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/simorg-api
+ExecStart=/www/wwwroot/simorg-api/simorg-api
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target
