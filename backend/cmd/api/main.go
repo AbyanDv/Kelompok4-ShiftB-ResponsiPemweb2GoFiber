@@ -24,6 +24,10 @@ func main() {
 		log.Fatalf("gagal seed user: %v", err)
 	}
 
+	if err := database.SeedDemoData(db, cfg); err != nil {
+		log.Fatalf("gagal seed data contoh: %v", err)
+	}
+
 	app := router.NewApp(router.Deps{DB: db, Cfg: cfg})
 
 	log.Printf("SIMORG API berjalan di port %s (env: %s)", cfg.Port, cfg.AppEnv)

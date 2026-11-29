@@ -1,6 +1,7 @@
 package database
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"time"
@@ -94,6 +95,84 @@ func SeedUsers(db *gorm.DB, cfg *config.Config) error {
 		}
 		if err := db.Create(&user).Error; err != nil {
 			log.Printf("gagal seed user %s: %v", s.user.Email, err)
+			return err
+		}
+	}
+
+	return nil
+}
+
+// SeedDemoData menambah contoh divisi, pengurus, dan kegiatan (idempoten).
+func SeedDemoData(db *gorm.DB, cfg *config.Config) error {
+	divisi := map[string]*model.Divisi{}
+	for _, nama := range []string{"Humas", "Acara", "Keuangan"} {
+		var d model.Divisi
+		err := db.Where("nama = ?", nama).First(&d).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			d = model.Divisi{Nama: nama, Deskripsi: "Divisi contoh " + nama}
+			if err := db.Create(&d).Error; err != nil {
+				return err
+			}
+		} else if err != nil {
+			return err
+		}
+		divisi[nama] = &d
+	}
+
+	var admin model.User
+	if err := db.Where("email = ?", cfg.Admin.Email).First(&admin).Error; err != nil {
+		return err
+	}
+
+	pengurus := []struct {
+		Nama    string
+		NIM     string
+		Jabatan string
+		Divisi  string
+	}{
+		{"Siti Aminah", "DEMO001", "Ketua", "Humas"},
+		{"Budi Santoso", "DEMO002", "Sekretaris", "Acara"},
+		{"Rina Wati", "DEMO003", "Bendahara", "Keuangan"},
+	}
+	for _, p := range pengurus {
+		var count int64
+		if err := db.Model(&model.Pengurus{}).Where("nim = ?", p.NIM).Count(&count).Error; err != nil {
+			return err
+		}
+		if count > 0 {
+			continue
+		}
+		if err := db.Create(&model.Pengurus{
+			Nama: p.Nama, NIM: p.NIM, Jabatan: p.Jabatan,
+			DivisiID: divisi[p.Divisi].ID,
+		}).Error; err != nil {
+			return err
+		}
+	}
+
+	kegiatan := []struct {
+		Judul   string
+		Lokasi  string
+		Tanggal time.Time
+		Status  string
+		Divisi  string
+	}{
+		{"Rapat Pleno Bulanan", "Aula Utama", time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC), "rencana", "Humas"},
+		{"Bakti Sosial", "Lapangan Desa", time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), "rencana", "Acara"},
+		{"Laporan Keuangan", "Ruang Rapat", time.Date(2026, 11, 20, 0, 0, 0, 0, time.UTC), "selesai", "Keuangan"},
+	}
+	for _, k := range kegiatan {
+		var count int64
+		if err := db.Model(&model.Kegiatan{}).Where("judul = ?", k.Judul).Count(&count).Error; err != nil {
+			return err
+		}
+		if count > 0 {
+			continue
+		}
+		if err := db.Create(&model.Kegiatan{
+			Judul: k.Judul, Lokasi: k.Lokasi, Tanggal: k.Tanggal, Status: k.Status,
+			DivisiID: divisi[k.Divisi].ID, DibuatOleh: admin.ID,
+		}).Error; err != nil {
 			return err
 		}
 	}
