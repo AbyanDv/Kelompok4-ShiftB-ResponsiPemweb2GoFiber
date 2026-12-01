@@ -140,6 +140,6 @@ Tiap anggota menjelaskan kode sesuai job desknya:
 |---|---|
 | A1 | `<isi tautan YouTube>` |
 | A2 | `<isi tautan YouTube>` |
-| A3 | `<isi tautan YouTube>` |
+| A3 | [Penjelasan A3 — CRUD Kegiatan, Halaman Kegiatan & Deploy Frontend](https://youtu.be/imnAwGWolOA) |
 
 Saat video dibuat, jangan tampilkan `.env`, token, atau password asli.
